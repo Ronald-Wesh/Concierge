@@ -1,0 +1,108 @@
+<div class="chat-container chat-container-layout">
+  <header>
+    <div class="header-content">
+      <div class="branding">
+        <img src="/assets/logos/agents_concierge_logo.svg" alt="Agents Concierge" />
+      </div>
+      <p class="instructions">
+        Ask me about <strong>day trips</strong>, <strong>restaurants</strong>, <strong>weekend events</strong>, or <strong>transportation routes</strong>. I'll connect you with the right specialist!
+      </p>
+    </div>
+  </header>
+
+  <main #messageList class="message-list chat-message-list" role="log" aria-live="polite">
+    @if (messages().length === 0 && !isLoading()) {
+      <div class="welcome-message chat-welcome-container">
+        <div class="avatar avatar-lg avatar-welcome welcome-avatar">
+          <span>🎩</span>
+        </div>
+        <div class="welcome-content">
+          <h2 class="gradient-text">{{ welcomeTitle }}</h2>
+          <p>{{ welcomeDescription }}</p>
+          <ul class="capabilities-list">
+            @for (capability of welcomeCapabilities; track capability.icon) {
+              <li class="card card-hover-slide">
+                <span class="capability-icon">{{ capability.icon }}</span>
+                <div class="capability-text">
+                  <strong>{{ capability.title }}</strong> {{ capability.description }}
+                </div>
+              </li>
+            }
+          </ul>
+          <p class="welcome-footer">{{ welcomeFooter }}</p>
+        </div>
+      </div>
+    }
+    @for (message of messages(); track message.timestamp) {
+      <div class="message-wrapper chat-message-wrapper" [class.user-wrapper]="message.sender === 'user'" [class.ai-wrapper]="message.sender === 'ai'">
+        @if (message.sender === 'ai') {
+          <div class="avatar avatar-md avatar-ai">
+            <span>🎩</span>
+          </div>
+        }
+        <div class="message chat-message-bubble" [class.user-message]="message.sender === 'user'" [class.ai-message]="message.sender === 'ai'">
+          <div class="message-content">
+            @if (message.formattedText) {
+              <div [innerHTML]="message.formattedText"></div>
+            } @else {
+              <span class="message-text">{{ message.text }}</span>
+            }
+            @if (message.mapsWidgetToken) {
+              <div class="maps-widget-container" role="region" aria-label="Google Maps route widget">
+<!--                <iframe-->
+<!--                  class="maps-widget"-->
+<!--                  [src]="getMapsWidgetUrl(message.mapsWidgetToken)"-->
+<!--                  title="Google Maps route"-->
+<!--                  allowfullscreen-->
+<!--                  loading="lazy"-->
+<!--                  referrerpolicy="no-referrer-when-downgrade"-->
+<!--                ></iframe>-->
+
+                <app-maps-widget [token]="message.mapsWidgetToken"></app-maps-widget>
+
+              </div>
+            }
+          </div>
+        </div>
+        @if (message.sender === 'user') {
+          <div class="avatar avatar-md avatar-user">
+            <span>👤</span>
+          </div>
+        }
+      </div>
+    }
+    @if (isLoading()) {
+      <div class="message-wrapper chat-message-wrapper ai-wrapper">
+        <div class="avatar avatar-md avatar-ai">
+          <span>🎩</span>
+        </div>
+        <div class="message chat-message-bubble ai-message loading">
+          <div class="message-content">
+            <span class="message-text">Thinking</span>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+
+  <footer>
+    <form (submit)="sendMessage(); $event.preventDefault()" class="input-area">
+      <input
+        type="text"
+        [formControl]="queryControl"
+        placeholder="💬 Type your request here..."
+        class="form-control"
+        aria-label="Chat message"
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="queryControl.invalid || isLoading()">
+        <span class="button-content">
+          @if (isLoading()) {
+            <span>⏳</span>
+          } @else {
+            <span>🚀 Send</span>
+          }
+        </span>
+      </button>
+    </form>
+  </footer>
+</div>
